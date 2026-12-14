@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: users-frontend
+    ports:
+      - "3000:3000" # Mappe le port 3000 du conteneur sur le port 3000 de votre Mac
+    volumes:
+      - .:/app # Synchronise vos fichiers locaux avec le conteneur
+      - /app/node_modules # Empêche Docker d'écraser les node_modules du conteneur
+      - /app/.next # Empêche Docker d'écraser le cache de build de Next.js
+    environment:
+      - NODE_ENV=development
+      - API_URL=http://users-api:8080   # Nom du service NestJS dans Docker
+      # Pour les appels depuis le navigateur de l'utilisateur
+      - NEXT_PUBLIC_API_URL=http://localhost:8080
+      # Pour les appels internes entre conteneurs (SSR / Server Components)
+      - INTERNAL_API_URL=http://users-api:8080
+    networks:
+      - users-network-app
+  
+networks:
+  users-network-app:
+    external: true
